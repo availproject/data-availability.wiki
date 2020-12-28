@@ -39,11 +39,10 @@ Gossamer uses a trie data structure to store the transactions into the block. We
 # Implemeting with Substrate
 ## Overview of Denis' idea
 To keep changes to the block authoring logic to a minimum, the following is done:
-- Introduce a special transaction type to accept arbitrary data in a block
-- The block authoring progresses as usual 
-- When all full nodes receive a finalized block, take the txns inside the block, create the data matrix and Kate commitments and keep this auxiliary block along with the original block. 
-- Introduce a query type to fetch these Kate openings, etc. These queries are answered based on this auxiliary block. Original queries with regard to the staking txns, etc., remain same as earlier. They are answered with respect to the original block. 
+- Introduce a special transaction type to accept arbitrary data in a block.
+- Modify the block construction pipeline to include Kate commitments in headers and data matrix in block. Hack into the block import pipeline.
+- Introduce a query type to fetch these Kate openings, etc. These queries are answered based on this modified block. Original queries with regard to the staking txns, etc., remain same as earlier. They are answered with respect to the original block. 
 
-*Caveats*
-- Hard to impose a size restriction on data matrix as the txns are already finalized when the matrix is being constructed. But no problem at PoC level. 
-- The Kate commitment based design of the block and header does not go through consensus. This leaves the construction vulnerable to attack, but this can be fixed post PoC. 
+*Details*
+- Size restrictions on data matrix imposed using a custom weight function on extrinsics. Say, to put a ceiling on amount of data in a block, we can say weight of txn is 1 per byte and total block weight is 256*1024, if we want 256KB blocks.  
+- Match the block and header traits with [these](https://substrate.dev/rustdocs/v2.0.0/src/sp_runtime/traits.rs.html#488) so prevent breaking other modules. 
