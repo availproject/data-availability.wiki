@@ -35,3 +35,15 @@ Gossamer uses a trie data structure to store the transactions into the block. We
 - Trie Code: https://github.com/ChainSafe/gossamer/blob/development/lib/trie/trie.go 
 - Wrapper to Trie: https://github.com/ChainSafe/gossamer/blob/development/dot/state/trie.go
 - Block structure: https://github.com/ChainSafe/gossamer/blob/development/dot/state/block.go
+
+# Implemeting with Substrate
+## Overview of Denis' idea
+To keep changes to the block authoring logic to a minimum, the following is done:
+- Introduce a special transaction type to accept arbitrary data in a block
+- The block authoring progresses as usual 
+- When all full nodes receive a finalized block, take the txns inside the block, create the data matrix and Kate commitments and keep this auxiliary block along with the original block. 
+- Introduce a query type to fetch these Kate openings, etc. These queries are answered based on this auxiliary block. Original queries with regard to the staking txns, etc., remain same as earlier. They are answered with respect to the original block. 
+
+*Caveats*
+- Hard to impose a size restriction on data matrix as the txns are already finalized when the matrix is being constructed. But no problem at PoC level. 
+- The Kate commitment based design of the block and header does not go through consensus. This leaves the construction vulnerable to attack, but this can be fixed post PoC. 
