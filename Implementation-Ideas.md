@@ -39,10 +39,11 @@ Gossamer uses a trie data structure to store the transactions into the block. We
 # Implemeting with Substrate
 ## Overview of Denis' idea
 To keep changes to the block authoring logic to a minimum, the following is done:
-- Introduce a special transaction type to accept arbitrary data in a block.
-- Modify the block construction pipeline to include Kate commitments in headers and data matrix in block. Hack into the block import pipeline.
-- Introduce a query type to fetch these Kate openings, etc. These queries are answered based on this modified block. Original queries with regard to the staking txns, etc., remain same as earlier. They are answered with respect to the original block. 
+- Introduce a special transaction type to accept arbitrary data in a block. Block construction occurs as before. 
+- Hack into the block import pipeline. Fetch transactions and allocate off-chain worker to construct Kate commitments. On completion, sign and put data matrix and Kate commits as a txn in a successive block. 
+- Introduce a query type to fetch these Kate openings, etc. These queries are answered based on the block containing the commitment txn. Original queries with regard to the staking txns, etc., remain same as earlier. They are answered with respect to the original block. 
 
 *Details*
+- Need to ensure that Kate commitments are indeed put in a successive block. Have crypto-economic incentive to do the same. Perform slashing if not done. (How to do this?)
 - Size restrictions on data matrix imposed using a custom weight function on extrinsics. Say, to put a ceiling on amount of data in a block, we can say weight of txn is 1 per byte and total block weight is 256*1024, if we want 256KB blocks.  
-- Match the block and header traits with [these](https://substrate.dev/rustdocs/v2.0.0/src/sp_runtime/traits.rs.html#488) so prevent breaking other modules. 
+- Match the block and header traits with [these](https://substrate.dev/rustdocs/v2.0.0/src/sp_runtime/traits.rs.html#488) to prevent breaking other modules. 
